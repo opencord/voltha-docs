@@ -8,7 +8,7 @@ Getting Started
 - github user account
 
 Register with LF BB
-=================
+===================
 
 Begin by registering with LF BB, this will create a
 user account for you to access resources: jenkins, wiki, etc.

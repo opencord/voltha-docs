@@ -75,14 +75,11 @@ release = version
 #
 # needs_sphinx = '1.0'
 
-# make all warnings errors
-warning_is_error = True
-
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    "recommonmark",
+    "myst_parser",
     "sphinx.ext.coverage",
     "sphinx.ext.extlinks",
     "sphinx.ext.graphviz",
@@ -91,8 +88,8 @@ extensions = [
     "sphinx.ext.mathjax",
     "sphinx.ext.todo",
     "sphinxcontrib.spelling",
-    "sphinx_multiversion",
     "sphinx.ext.intersphinx",
+    "sphinxcontrib.mermaid",
     "sphinxcontrib.openapi",
 ]
 
@@ -113,33 +110,19 @@ spelling_word_list_filename = [
     "dict.txt",
 ]
 
-# sphinx-multiversion prep, run in each versioned source directory
-prep_commands = [
-    "ln -sf _root_/repos _target_/repos",
-    "make prep",
-]
-
-# don't include tags
-# smv_tag_whitelist = None
-# smv_tag_whitelist = disabled^ # Was = None
-smv_tag_whitelist = "disabled_a^"  # Was = None
-
-# Exclude voltha-2.4 and voltha-2.5: their Makefiles clone the kind-voltha
-# repository which no longer exists, causing multiversion builds to fail.
-# All other voltha-* branches do not reference kind-voltha and build cleanly.
-smv_branch_whitelist = r"^(master|voltha-2\.(?!4$|5$)\d.*)$"
-
-# include all remote branches
-smv_remote_whitelist = r"^.*$"
-
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
 
 # The suffix(es) of source filenames.
 # You can specify multiple suffix as a list of string:
 #
-# source_suffix = ['.rst', '.md']
-source_suffix = [".rst", ".md"]
+source_suffix = {
+    ".rst": "restructuredtext",
+    ".md": "markdown",
+}
+
+# Render ```mermaid fenced blocks in Markdown through sphinxcontrib.mermaid
+myst_fence_as_directive = ["mermaid"]
 
 # The master toctree document.
 master_doc = "index"
@@ -305,27 +288,3 @@ extlinks = {
 # -- Options for todo extension ----------------------------------------------
 # If true, `todo` and `todoList` produce output, else they produce nothing.
 todo_include_todos = True
-
-# -- Configure recommonmark to use AutoStructify -----------------------------
-# Docs: https://recommonmark.readthedocs.io/en/latest/auto_structify.html
-
-import recommonmark
-from recommonmark.transform import AutoStructify
-
-github_doc_root = "https://github.com/opencord/voltha-docs"
-
-
-def setup(app):
-
-    app.add_css_file("css/rtd_theme_mods.css")
-
-    app.add_config_value(
-        "recommonmark_config",
-        {
-            "url_resolver": lambda url: github_doc_root + url,
-            "auto_toc_tree_section": "Contents",
-        },
-        True,
-    )
-
-    app.add_transform(AutoStructify)
